@@ -129,7 +129,6 @@ onUnmounted(() => {
         <UContainer class="relative z-10">
             <div class="max-w-2xl text-left mb-10 sm:mb-12">
                 <div class="flex items-center gap-3 mb-4">
-                    <span ref="headline-line-ref" class="w-5 h-[1.5px] bg-primary inline-block shrink-0" />
                     <span ref="headline-text-ref"
                         class="text-xs font-bold tracking-[0.15em] uppercase text-primary dark:text-brand-400">
                         Orientation rapide

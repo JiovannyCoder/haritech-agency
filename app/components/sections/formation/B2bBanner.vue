@@ -73,7 +73,6 @@ onUnmounted(() => {
                     <div class="flex flex-col lg:flex-row items-stretch">
                         <div class="flex-1 p-6 sm:p-8 flex flex-col justify-center text-left">
                             <div class="flex items-center gap-3 mb-4">
-                                <span ref="headline-line-ref" class="w-5 h-[1.5px] bg-primary inline-block shrink-0" />
                                 <span ref="headline-text-ref"
                                     class="text-xs font-bold tracking-[0.15em] uppercase text-primary dark:text-brand-400">
                                     Solutions entreprises

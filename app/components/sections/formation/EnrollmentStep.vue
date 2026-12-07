@@ -125,7 +125,6 @@ onUnmounted(() => {
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
                 <div class="lg:col-span-5 text-left">
                     <div class="flex items-center gap-3 mb-4">
-                        <span ref="headline-line-ref" class="w-5 h-[1.5px] bg-primary inline-block shrink-0" />
                         <span ref="headline-text-ref"
                             class="text-xs font-bold tracking-[0.15em] uppercase text-primary dark:text-brand-400">
                             Processus d’inscription
