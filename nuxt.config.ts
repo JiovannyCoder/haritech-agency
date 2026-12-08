@@ -7,6 +7,8 @@ export default defineNuxtConfig({
     "@nuxt/scripts",
     "v-gsap-nuxt",
     "nuxt-gtag",
+    "@nuxtjs/supabase",
+    "dayjs-nuxt",
   ],
 
   devtools: {
@@ -45,5 +47,16 @@ export default defineNuxtConfig({
   },
   future: {
     compatibilityVersion: 4,
+  },
+
+  supabase: {
+    redirect: false,
+  },
+
+  dayjs: {
+    locales: ["fr"],
+    plugins: ["relativeTime", "utc", "timezone"],
+    defaultLocale: "fr",
+    defaultTimezone: "Indian/Antananarivo",
   },
 });

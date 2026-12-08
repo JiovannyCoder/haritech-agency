@@ -11,62 +11,21 @@ const selectedFilter = ref('all')
 const filters = [
     { label: 'Toutes les sessions', value: 'all' },
     { label: 'Développement Web', value: 'developpement-web' },
-    { label: 'Centre d\'Appel', value: 'centre-appel-sav' },
+    { label: 'Centre d\'Appel', value: 'centre-d-appel' },
     { label: 'Annotation IA', value: 'annotation-ia' },
     { label: 'Assistante Virtuelle', value: 'assistante-virtuelle' }
 ]
 
-const sessions = [
-    {
-        id: 'dev-01',
-        slug: 'developpement-web',
-        category: 'Développement Web',
-        title: 'Développement Web Pro : Architecture & API REST',
-        dates: 'Sam. 05 & Sam. 12 Déc.',
-        schedule: '08h30 – 12h30 (8h)',
-        seatsLeft: 4,
-        totalSeats: 15,
-        price: '120 000 Ar'
-    },
-    {
-        id: 'bpo-01',
-        slug: 'centre-appel-sav',
-        category: 'Centre d\'Appel',
-        title: 'Préparation Entretien & Relation Client (Méthode E.R.A.S)',
-        dates: 'Mar. 08 au Ven. 11 Déc.',
-        schedule: '14h00 – 17h00 (12h)',
-        seatsLeft: 6,
-        totalSeats: 15,
-        price: '90 000 Ar'
-    },
-    {
-        id: 'ia-01',
-        slug: 'annotation-ia',
-        category: 'Annotation IA',
-        title: 'Annotation d\'Images (Bounding Boxes) & Évaluation RLHF',
-        dates: 'Lun. 14 au Jeu. 17 Déc.',
-        schedule: '09h00 – 12h00 (12h)',
-        seatsLeft: 3,
-        totalSeats: 15,
-        price: '90 000 Ar'
-    },
-    {
-        id: 'va-01',
-        slug: 'assistante-virtuelle',
-        category: 'Assistante Virtuelle',
-        title: 'Assistante Virtuelle & Gestion Client Francophone',
-        dates: 'Lun. 14 au Jeu. 17 Déc.',
-        schedule: '14h00 – 17h00 (12h)',
-        seatsLeft: 8,
-        totalSeats: 15,
-        price: '120 000 Ar'
-    }
-]
+const { sessions } = useTrainingSessions()
 
 const filteredSessions = computed(() => {
-    if (selectedFilter.value === 'all') return sessions
-    return sessions.filter(s => s.slug === selectedFilter.value)
+    if (selectedFilter.value === 'all') return sessions.value
+    return sessions.value?.filter(s => s.course.category.slug === selectedFilter.value)
 })
+
+const handleFilters = (filter: string) => {
+    selectedFilter.value = filter
+}
 
 let ctx: gsap.Context | null = null
 
@@ -138,7 +97,7 @@ onUnmounted(() => {
                     :class="selectedFilter === filter.value
                         ? 'bg-highlighted text-default border-highlighted'
                         : 'bg-default text-muted border-default hover:text-highlighted'"
-                    @click="selectedFilter = filter.value">
+                    @click="handleFilters(filter.value)">
                     {{ filter.label }}
                 </button>
             </div>
@@ -164,49 +123,69 @@ onUnmounted(() => {
                     </div>
 
                     <div class="divide-y divide-(--ui-border)">
-                        <div v-for="session in filteredSessions" :key="session.id" data-session-row
-                            class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start lg:items-center px-5 py-5 sm:px-6 transition-colors hover:bg-neutral-50/70 dark:hover:bg-neutral-900/60">
-                            <div class="lg:col-span-5">
-                                <span
-                                    class="inline-block text-[11px] font-bold uppercase tracking-wider text-primary mb-1">
-                                    {{ session.category }}
-                                </span>
-                                <h3 class="text-base font-bold text-highlighted leading-snug">
-                                    {{ session.title }}
-                                </h3>
-                                <p class="mt-1 text-xs font-medium text-muted">
-                                    Tarif : {{ session.price }} (acompte 50 % à l'inscription)
-                                </p>
-                            </div>
+                        <UEmpty v-if="!filteredSessions?.length" icon="i-lucide-calendar-off"
+                            title="Aucune session disponible"
+                            description="Aucune session de formation n'est programmée pour le moment. Revenez bientôt pour découvrir les prochaines dates." />
 
-                            <div class="lg:col-span-3 flex flex-col gap-1 text-sm">
-                                <div class="inline-flex items-center gap-2 font-semibold text-highlighted">
-                                    <UIcon name="i-lucide-calendar" class="size-4 text-muted shrink-0" />
-                                    <span>{{ session.dates }}</span>
+                        <template v-else>
+                            <div v-for="session in filteredSessions" :key="session.id" data-session-row
+                                class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start lg:items-center px-5 py-5 sm:px-6 transition-colors hover:bg-neutral-50/70 dark:hover:bg-neutral-900/60">
+                                <div class="lg:col-span-5">
+                                    <span
+                                        class="inline-block text-[11px] font-bold uppercase tracking-wider text-primary mb-1">
+                                        {{ session.course.category.name }}
+                                    </span>
+                                    <h3 class="text-base font-bold text-highlighted leading-snug">
+                                        {{ session.course.title }}
+                                    </h3>
+                                    <p class="mt-1 text-xs font-medium text-muted">
+                                        Tarif : {{ session.course.price }} (acompte 50 % à l'inscription)
+                                    </p>
                                 </div>
-                                <div class="inline-flex items-center gap-2 text-xs text-muted">
-                                    <UIcon name="i-lucide-clock" class="size-3.5 shrink-0" />
-                                    <span>{{ session.schedule }}</span>
-                                </div>
-                            </div>
 
-                            <div class="lg:col-span-2">
-                                <div
-                                    class="inline-flex items-center gap-2 rounded-full border border-default bg-neutral-100/60 dark:bg-neutral-900 px-3 py-1 text-xs font-semibold text-highlighted">
-                                    <span class="size-2 rounded-full shrink-0"
-                                        :class="session.seatsLeft <= 4 ? 'bg-primary' : 'bg-emerald-600'" />
-                                    <span>{{ session.seatsLeft }} / {{ session.totalSeats }} places</span>
+                                <div class="lg:col-span-3 flex flex-col gap-1 text-sm">
+                                    <div class="inline-flex items-center gap-2 font-semibold text-highlighted">
+                                        <UIcon name="i-lucide-calendar" class="size-4 text-muted shrink-0" />
+                                        <span class="capitalize">
+                                            {{ $dayjs(session.slots?.at(0)?.startAt).format('ddd DD') }}
+                                            &amp;
+                                            {{ $dayjs(session.slots?.at(-1)?.startAt).format('ddd DD MMM') }}
+                                        </span>
+                                    </div>
+
+                                    <!-- Heures : "08h30 – 12h30 (8h)" -->
+                                    <div class="inline-flex items-center gap-2 text-xs text-muted">
+                                        <UIcon name="i-lucide-clock" class="size-3.5 shrink-0" />
+                                        <span>
+                                            {{ $dayjs(session.slots?.at(0)?.startAt).format('HH[h]mm') }}
+                                            –
+                                            {{ $dayjs(session.slots?.at(0)?.endAt).format('HH[h]mm') }}
+                                            ({{ session.course.durationHours }}h)
+                                        </span>
+                                    </div>
+                                </div>
+
+
+                                <div class="lg:col-span-2">
+                                    <div
+                                        class="inline-flex items-center gap-2 rounded-full border border-default bg-neutral-100/60 dark:bg-neutral-900 px-3 py-1 text-xs font-semibold text-highlighted">
+                                        <span class="size-2 rounded-full shrink-0"
+                                            :class="session.maxCapacity - session.enrolledCount <= 4 ? 'bg-primary' : 'bg-emerald-600'" />
+                                        <span>{{ session.maxCapacity - session.enrolledCount }} / {{ session.maxCapacity
+                                            }}
+                                            places</span>
+                                    </div>
+                                </div>
+
+                                <div class="lg:col-span-2 flex lg:justify-end w-full">
+                                    <UButton :to="`/formations/${session.course.slug}`" color="primary" variant="solid"
+                                        size="md" trailing-icon="i-lucide-arrow-right"
+                                        class="w-full lg:w-auto justify-center rounded-sm font-semibold">
+                                        Réserver
+                                    </UButton>
                                 </div>
                             </div>
-
-                            <div class="lg:col-span-2 flex lg:justify-end w-full">
-                                <UButton :to="`/formations/${session.slug}`" color="primary" variant="solid" size="md"
-                                    trailing-icon="i-lucide-arrow-right"
-                                    class="w-full lg:w-auto justify-center rounded-sm font-semibold">
-                                    Réserver
-                                </UButton>
-                            </div>
-                        </div>
+                        </template>
                     </div>
                 </div>
             </div>

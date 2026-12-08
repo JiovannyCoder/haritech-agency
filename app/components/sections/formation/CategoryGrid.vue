@@ -3,7 +3,8 @@ import gsap from 'gsap'
 
 const sectionRef = useTemplateRef<HTMLElement>('section-ref')
 
-const categories = [
+const { courses, pending } = useCourses()
+const categories2 = [
     {
         slug: 'developpement-web',
         tag: '8h • Dès 120 000 Ar',
@@ -97,7 +98,7 @@ onUnmounted(() => {
                     <div class="flex items-center gap-3 mb-4">
                         <span ref="headline-text-ref"
                             class="text-xs font-bold tracking-[0.15em] uppercase text-primary dark:text-brand-400">
-                             Nos 4 pôles métiers
+                            Nos 4 pôles métiers
                         </span>
                     </div>
 
@@ -113,7 +114,7 @@ onUnmounted(() => {
                 </div>
 
                 <div class="lg:col-span-8">
-                    <UCarousel v-slot="{ item }" :items="categories" arrows dots prev-icon="i-lucide-chevron-left"
+                    <UCarousel v-slot="{ item }" :items="courses" arrows dots prev-icon="i-lucide-chevron-left"
                         next-icon="i-lucide-chevron-right" :ui="{
                             root: 'relative pb-14',
                             container: 'items-stretch',
@@ -125,7 +126,7 @@ onUnmounted(() => {
                             dots: 'static flex items-center gap-1.5',
                             dot: 'h-1.5 w-1.5 rounded-full bg-(--ui-border) transition-all duration-300 data-[state=active]:w-6 data-[state=active]:bg-primary'
                         }">
-                        <NuxtLink :to="`/formations/${item.slug}`" data-cat-card
+                        <NuxtLink :to="`/formations/${item.category.slug}`" data-cat-card
                             class="group relative flex flex-col justify-end h-[340px] rounded-xl border border-default bg-default overflow-hidden p-2.5">
                             <NuxtImg :src="item.image" :alt="item.title" class="absolute inset-0 size-full object-cover"
                                 loading="lazy" />
@@ -136,7 +137,7 @@ onUnmounted(() => {
                                 class="relative z-10 rounded-lg bg-default border border-default p-4 flex flex-col justify-between min-h-[116px]">
                                 <div
                                     class="flex items-center justify-between gap-2 text-[11px] font-semibold text-muted">
-                                    <span>{{ item.tag }}</span>
+                                    <span>{{ item.category.name }}</span>
                                     <UIcon :name="item.icon" class="size-3.5 text-primary shrink-0" />
                                 </div>
 
